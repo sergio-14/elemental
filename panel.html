@@ -1,187 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Elemental — Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --neon: #22c55e;
+      --dark: #080d0f;
+      --card: #0e1517;
+      --border: #1a2428;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --sub: #94a3b8;
+    }
 
-<style>
-*{box-sizing:border-box;margin:0;padding:0;}
-:root{
-  --neon:#22c55e;--dark:#080d0f;--card:#0e1517;--border:#1a2428;
-  --text:#e2e8f0;--muted:#64748b;--sub:#94a3b8;
-}
-body{background:#080d0f;color:#e2e8f0;font-family:'Space Grotesk',sans-serif;min-height:100vh;}
-.layout{display:flex;min-height:100vh;position:relative;}
+    html { font-size: 16px; }
+    body {
+      background: #080d0f;
+      color: #e2e8f0;
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-/* SIDEBAR */
-.sidebar{width:220px;background:#0a0f11;border-right:1px solid #1a2428;display:flex;flex-direction:column;flex-shrink:0;transition:transform .3s;z-index:100;position:relative;}
-.sidebar-logo{display:flex;align-items:center;gap:8px;padding:20px 16px 16px;border-bottom:1px solid #1a2428;}
-.logo-icon{width:30px;height:30px;background:#22c55e;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.logo-text{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;color:white;letter-spacing:.05em;}
-.nav-section{padding:12px 10px 0;flex:1;overflow-y:auto;}
-.nav-label{font-size:9px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:.12em;padding:0 6px 6px;}
-.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:all .2s;font-size:13px;color:#64748b;font-weight:500;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;}
-.nav-item:hover{background:rgba(34,197,94,.07);color:#94a3b8;}
-.nav-item.active{background:rgba(34,197,94,.12);color:#22c55e;}
-.nav-item i{font-size:17px;flex-shrink:0;}
-.sidebar-bottom{padding:12px 10px;border-top:1px solid #1a2428;}
+    /* ── LAYOUT ── */
+    .layout { display: flex; min-height: 100vh; position: relative; }
 
-/* TOPBAR */
-.topbar{height:56px;background:#0a0f11;border-bottom:1px solid #1a2428;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;position:sticky;top:0;z-index:50;}
-.topbar-left{display:flex;align-items:center;gap:12px;}
-.hamburger{display:none;background:none;border:1px solid #1a2428;border-radius:8px;padding:6px 8px;cursor:pointer;color:#64748b;}
-.topbar-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;color:white;text-transform:uppercase;letter-spacing:.04em;}
-.topbar-right{display:flex;align-items:center;gap:14px;}
-.notif-btn{position:relative;background:none;border:1px solid #1a2428;border-radius:9px;padding:7px 9px;cursor:pointer;color:#64748b;transition:all .2s;}
-.notif-btn:hover{border-color:rgba(34,197,94,.4);color:#22c55e;}
-.notif-badge{position:absolute;top:-4px;right:-4px;background:#22c55e;color:#080d0f;font-size:9px;font-weight:800;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #0a0f11;}
-.user-info{display:flex;align-items:center;gap:8px;cursor:pointer;}
-.user-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#080d0f;flex-shrink:0;}
-.user-meta{display:flex;flex-direction:column;}
-.user-name{font-size:13px;font-weight:600;color:#e2e8f0;line-height:1.2;}
-.user-role{font-size:10px;color:#22c55e;font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 220px;
+      background: #0a0f11;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 200;
+      transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
 
-/* NOTIFICATIONS PANEL */
-.notif-panel{position:absolute;top:52px;right:16px;width:320px;background:#0e1517;border:1px solid #1a2428;border-radius:14px;z-index:200;box-shadow:0 20px 60px rgba(0,0,0,.6);display:none;}
-.notif-panel.open{display:block;}
-.notif-header{padding:14px 16px;border-bottom:1px solid #1a2428;display:flex;align-items:center;justify-content:space-between;}
-.notif-header span{font-size:13px;font-weight:700;color:white;}
-.notif-item{padding:13px 16px;border-bottom:1px solid #1a2428;cursor:pointer;transition:background .15s;}
-.notif-item:hover{background:rgba(34,197,94,.04);}
-.notif-item:last-child{border-bottom:none;}
-.notif-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px;}
-.notif-row{display:flex;gap:10px;align-items:flex-start;}
-.notif-content{flex:1;}
-.notif-title{font-size:12px;font-weight:600;color:#e2e8f0;margin-bottom:2px;}
-.notif-desc{font-size:11px;color:#64748b;line-height:1.5;}
-.notif-time{font-size:10px;color:#334155;margin-top:4px;}
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .logo-icon {
+      width: 30px; height: 30px;
+      background: #22c55e;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-text {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 18px;
+      color: white; letter-spacing: .05em;
+    }
 
-/* MAIN CONTENT */
-.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow-x:hidden;}
-.content{padding:20px;flex:1;overflow-y:auto;}
+    .nav-section { padding: 12px 10px 0; flex: 1; }
+    .nav-label {
+      font-size: 9px; font-weight: 700;
+      color: #334155; text-transform: uppercase;
+      letter-spacing: .12em; padding: 0 6px 6px;
+      display: block;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: 10px;
+      cursor: pointer; transition: all .2s;
+      font-size: 13px; color: #64748b; font-weight: 500;
+      margin-bottom: 2px;
+      border: none; background: none;
+      width: 100%; text-align: left;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .nav-item:hover { background: rgba(34,197,94,.07); color: #94a3b8; }
+    .nav-item.active { background: rgba(34,197,94,.12); color: #22c55e; }
+    .nav-item i { font-size: 17px; flex-shrink: 0; }
 
-/* CARDS */
-.card{background:#0e1517;border:1px solid #1a2428;border-radius:14px;padding:18px;}
-.card-title{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;}
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px;}
-.stat-card{background:#0e1517;border:1px solid #1a2428;border-radius:12px;padding:16px;}
-.stat-label{font-size:10px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;}
-.stat-val{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;color:white;line-height:1;}
-.stat-val span{font-size:14px;color:#22c55e;font-weight:700;}
-.stat-sub{font-size:11px;color:#334155;margin-top:4px;}
-.pill{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);color:#4ade80;border-radius:999px;padding:3px 10px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;display:inline-block;}
-.pill-warn{background:rgba(234,179,8,.08);border-color:rgba(234,179,8,.25);color:#fbbf24;}
-.pill-danger{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.25);color:#f87171;}
-.pill-info{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.25);color:#93c5fd;}
-.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px;}
-.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px;}
-.tag{background:#0e1517;border:1px solid #1a2428;border-radius:8px;padding:3px 9px;font-size:11px;color:#64748b;}
-table{width:100%;border-collapse:collapse;}
-th{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.08em;padding:0 0 10px;text-align:left;border-bottom:1px solid #1a2428;}
-td{padding:12px 0;font-size:12px;color:#94a3b8;border-bottom:1px solid rgba(26,36,40,.6);}
-td:first-child{color:#e2e8f0;font-weight:500;}
-tr:last-child td{border-bottom:none;}
-.avatar-sm{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#080d0f;flex-shrink:0;}
-.section-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;color:white;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
-.section-sub{font-size:12px;color:#64748b;margin-bottom:18px;}
-.progress-bar{height:5px;background:#1a2428;border-radius:3px;overflow:hidden;margin-top:4px;}
-.progress-fill{height:100%;background:#22c55e;border-radius:3px;}
-.flex-between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
-.contact-card{background:#0a0f11;border:1px solid #1a2428;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;}
-.client-avatar{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
-.clause{background:#0a0f11;border-left:2px solid rgba(34,197,94,.3);border-radius:0 8px 8px 0;padding:10px 12px;font-size:12px;color:#94a3b8;margin-bottom:8px;line-height:1.6;}
-.service-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(26,36,40,.5);}
-.service-row:last-child{border-bottom:none;}
-.btn-sm{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:#22c55e;border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;}
-.btn-sm:hover{background:rgba(34,197,94,.2);}
-.icon-wrap{width:34px;height:34px;background:rgba(34,197,94,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-@media(max-width:768px){
-  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);width:220px;}
-  .sidebar.mobile-open{transform:translateX(0);}
-  .hamburger{display:flex;}
-  .user-meta{display:none;}
-  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:none;}
-  .overlay.open{display:block;}
-  .notif-panel{right:8px;left:8px;width:auto;}
-}
-</style>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
+    .sidebar-bottom {
+      padding: 12px 10px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* ── OVERLAY ── */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.55);
+      z-index: 150;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .overlay.open { display: block; }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      height: 56px;
+      background: #0a0f11;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+      position: sticky; top: 0; z-index: 100;
+      gap: 8px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hamburger {
+      display: flex;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      cursor: pointer; color: #64748b;
+      align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+    .hamburger:hover { color: #22c55e; border-color: rgba(34,197,94,.4); }
+    .topbar-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 18px;
+      color: white; text-transform: uppercase;
+      letter-spacing: .04em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar-right {
+      display: flex; align-items: center; gap: 10px;
+      flex-shrink: 0; position: relative;
+    }
+
+    /* Notification btn */
+    .notif-btn {
+      position: relative;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 9px;
+      cursor: pointer; color: #64748b;
+      transition: all .2s; font-size: 18px;
+      display: flex; align-items: center;
+    }
+    .notif-btn:hover { border-color: rgba(34,197,94,.4); color: #22c55e; }
+    .notif-badge {
+      position: absolute; top: -4px; right: -4px;
+      background: #22c55e; color: #080d0f;
+      font-size: 9px; font-weight: 800;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #0a0f11;
+    }
+
+    /* User info */
+    .user-info { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .user-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg,#22c55e,#16a34a);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px; color: #080d0f;
+      flex-shrink: 0; letter-spacing: 0;
+    }
+    .user-meta { display: flex; flex-direction: column; }
+    .user-name { font-size: 13px; font-weight: 600; color: #e2e8f0; line-height: 1.2; white-space: nowrap; }
+    .user-role { font-size: 10px; color: #22c55e; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+
+    /* ── NOTIFICATIONS PANEL ── */
+    .notif-panel {
+      position: fixed;
+      top: 56px; right: 8px;
+      width: min(320px, calc(100vw - 16px));
+      background: #0e1517;
+      border: 1px solid var(--border);
+      border-radius: 14px; z-index: 300;
+      box-shadow: 0 20px 60px rgba(0,0,0,.6);
+      display: none;
+    }
+    .notif-panel.open { display: block; }
+    .notif-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .notif-header span { font-size: 13px; font-weight: 700; color: white; }
+    .notif-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: background .15s;
+    }
+    .notif-item:hover { background: rgba(34,197,94,.04); }
+    .notif-item:last-child { border-bottom: none; }
+    .notif-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+    .notif-row { display: flex; gap: 10px; align-items: flex-start; }
+    .notif-content { flex: 1; min-width: 0; }
+    .notif-title { font-size: 12px; font-weight: 600; color: #e2e8f0; margin-bottom: 2px; }
+    .notif-desc { font-size: 11px; color: #64748b; line-height: 1.5; }
+    .notif-time { font-size: 10px; color: #334155; margin-top: 4px; }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      /* offset for fixed sidebar on desktop */
+      margin-left: 220px;
+      transition: margin-left 0.28s cubic-bezier(.4,0,.2,1);
+    }
+    .content {
+      padding: 16px;
+      flex: 1;
+      overflow-x: hidden;
+    }
+
+    /* ── UTILITY COMPONENTS ── */
+    .pill {
+      background: rgba(34,197,94,.08);
+      border: 1px solid rgba(34,197,94,.2);
+      color: #4ade80;
+      border-radius: 999px; padding: 3px 10px;
+      font-size: 10px; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .pill-warn  { background: rgba(234,179,8,.08);  border-color: rgba(234,179,8,.25);  color: #fbbf24; border-radius: 999px; padding: 3px 10px; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; display: inline-block; }
+    .pill-danger{ background: rgba(239,68,68,.08);  border-color: rgba(239,68,68,.25);  color: #f87171;  border-radius: 999px; padding: 3px 10px; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; display: inline-block; }
+    .pill-info  { background: rgba(59,130,246,.08); border-color: rgba(59,130,246,.25); color: #93c5fd;  border-radius: 999px; padding: 3px 10px; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; display: inline-block; }
+
+    /* ── CARDS ── */
+    .card {
+      background: #0e1517;
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .card-title {
+      font-size: 10px; font-weight: 700;
+      color: #64748b; text-transform: uppercase;
+      letter-spacing: .1em; margin-bottom: 12px;
+    }
+
+    /* ── STATS GRID ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px; margin-bottom: 16px;
+    }
+    .stat-card {
+      background: #0e1517;
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .stat-label { font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+    .stat-val { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; color: white; line-height: 1; }
+    .stat-val span { font-size: 13px; color: #22c55e; font-weight: 700; }
+    .stat-sub { font-size: 10px; color: #334155; margin-top: 4px; }
+
+    /* ── RESPONSIVE GRIDS ── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px; margin-bottom: 16px;
+    }
+
+    /* ── TABLES ── */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 500px; }
+    th {
+      font-size: 10px; font-weight: 700; color: #64748b;
+      text-transform: uppercase; letter-spacing: .08em;
+      padding: 0 8px 10px 0; text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 8px 11px 0;
+      font-size: 12px; color: #94a3b8;
+      border-bottom: 1px solid rgba(26,36,40,.6);
+    }
+    td:first-child { color: #e2e8f0; font-weight: 500; }
+    tr:last-child td { border-bottom: none; }
+
+    /* ── MISC ── */
+    .avatar-sm {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg,#22c55e,#16a34a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: #080d0f;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 22px;
+      color: white; text-transform: uppercase;
+      letter-spacing: .04em; margin-bottom: 2px;
+      line-height: 1.1;
+    }
+    .section-sub { font-size: 12px; color: #64748b; margin-bottom: 16px; }
+    .progress-bar { height: 5px; background: #1a2428; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; background: #22c55e; border-radius: 3px; }
+    .flex-between { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+    .contact-card {
+      background: #0a0f11;
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .client-avatar {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .clause {
+      background: #0a0f11;
+      border-left: 2px solid rgba(34,197,94,.3);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 12px;
+      font-size: 12px; color: #94a3b8;
+      margin-bottom: 8px; line-height: 1.6;
+    }
+    .service-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 11px 0;
+      border-bottom: 1px solid rgba(26,36,40,.5);
+    }
+    .service-row:last-child { border-bottom: none; }
+    .btn-sm {
+      background: rgba(34,197,94,.1);
+      border: 1px solid rgba(34,197,94,.25);
+      color: #22c55e; border-radius: 8px;
+      padding: 6px 12px; font-size: 11px;
+      font-weight: 600; cursor: pointer;
+      transition: all .2s; display: inline-flex;
+      align-items: center; gap: 4px;
+      font-family: 'Space Grotesk', sans-serif;
+      white-space: nowrap;
+    }
+    .btn-sm:hover { background: rgba(34,197,94,.2); }
+    .icon-wrap {
+      width: 34px; height: 34px;
+      background: rgba(34,197,94,.1);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .tag {
+      background: #0e1517;
+      border: 1px solid var(--border);
+      border-radius: 8px; padding: 3px 9px;
+      font-size: 11px; color: #64748b;
+    }
+    .nav-group { margin-bottom: 8px; }
+
+    /* ────────────── RESPONSIVE BREAKPOINTS ────────────── */
+
+    /* Mobile: sidebar hidden off-screen, main takes full width */
+    @media (max-width: 767px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 240px;
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+        box-shadow: 8px 0 40px rgba(0,0,0,.6);
+      }
+      .main {
+        margin-left: 0;
+      }
+      .content {
+        padding: 12px;
+      }
+      .user-meta { display: none; }
+      .topbar { padding: 0 12px; }
+      .topbar-title { font-size: 16px; }
+
+      .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .stat-card { padding: 12px; }
+      .stat-val { font-size: 22px; }
+
+      .section-title { font-size: 18px; }
+
+      /* Contract detail grid collapse */
+      .contract-meta {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+    }
+
+    /* Very small phones */
+    @media (max-width: 374px) {
+      .stat-grid { grid-template-columns: 1fr; }
+      .topbar-title { font-size: 14px; }
+    }
+
+    /* Tablet: sidebar fixed, main offset */
+    @media (min-width: 768px) {
+      .hamburger { display: none; }
+      .stat-grid { grid-template-columns: repeat(4, 1fr); }
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .content { padding: 20px; }
+      .section-title { font-size: 24px; }
+    }
+
+    /* Desktop */
+    @media (min-width: 1024px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
 
 <div class="layout">
+  <!-- Overlay (mobile) -->
   <div class="overlay" id="overlay" onclick="closeMobile()"></div>
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Menú principal">
     <div class="sidebar-logo">
-      <div class="logo-icon">
-        <svg width="16" height="16" fill="none" stroke="#080d0f" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+      <div class="logo-icon" aria-hidden="true">
+        <svg width="16" height="16" fill="none" stroke="#080d0f" stroke-width="3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+        </svg>
       </div>
       <span class="logo-text">ELEMENTAL</span>
     </div>
-    <nav class="nav-section" role="navigation" aria-label="Menú principal">
-      <div style="margin-bottom:4px;">
-        <p class="nav-label">Principal</p>
-        <button class="nav-item active" onclick="showSection('dashboard',this)" aria-current="page"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Inicio</button>
-        <button class="nav-item" onclick="showSection('clientes',this)"><i class="ti ti-users" aria-hidden="true"></i>Clientes</button>
-        <button class="nav-item" onclick="showSection('contratos',this)"><i class="ti ti-file-text" aria-hidden="true"></i>Contratos</button>
+
+    <nav class="nav-section">
+      <div class="nav-group">
+        <span class="nav-label">Principal</span>
+        <button class="nav-item active" onclick="showSection('dashboard',this)" aria-current="page">
+          <i class="ti ti-layout-dashboard" aria-hidden="true"></i>Inicio
+        </button>
+        <button class="nav-item" onclick="showSection('clientes',this)">
+          <i class="ti ti-users" aria-hidden="true"></i>Clientes
+        </button>
+        <button class="nav-item" onclick="showSection('contratos',this)">
+          <i class="ti ti-file-text" aria-hidden="true"></i>Contratos
+        </button>
       </div>
-      <div style="margin-bottom:4px;">
-        <p class="nav-label">Operaciones</p>
-        <button class="nav-item" onclick="showSection('servicios',this)"><i class="ti ti-device-tv" aria-hidden="true"></i>Servicios</button>
-        <button class="nav-item" onclick="showSection('planes',this)"><i class="ti ti-credit-card" aria-hidden="true"></i>Planes</button>
-        <button class="nav-item" onclick="showSection('reportes',this)"><i class="ti ti-chart-bar" aria-hidden="true"></i>Reportes</button>
+      <div class="nav-group">
+        <span class="nav-label">Operaciones</span>
+        <button class="nav-item" onclick="showSection('servicios',this)">
+          <i class="ti ti-device-tv" aria-hidden="true"></i>Servicios
+        </button>
+        <button class="nav-item" onclick="showSection('planes',this)">
+          <i class="ti ti-credit-card" aria-hidden="true"></i>Planes
+        </button>
+        <button class="nav-item" onclick="showSection('reportes',this)">
+          <i class="ti ti-chart-bar" aria-hidden="true"></i>Reportes
+        </button>
       </div>
     </nav>
+
     <div class="sidebar-bottom">
-      <button class="nav-item" style="margin-bottom:0;"><i class="ti ti-settings" aria-hidden="true"></i>Configuración</button>
+      <button class="nav-item" style="margin-bottom:0;">
+        <i class="ti ti-settings" aria-hidden="true"></i>Configuración
+      </button>
     </div>
   </aside>
 
-  <!-- MAIN -->
+  <!-- ── MAIN ── -->
   <div class="main">
     <!-- TOPBAR -->
     <header class="topbar">
       <div class="topbar-left">
-        <button class="hamburger" onclick="toggleMobile()" aria-label="Abrir menú">
+        <button class="hamburger" id="hamburgerBtn" onclick="toggleMobile()" aria-label="Abrir menú" aria-expanded="false">
           <i class="ti ti-menu-2" aria-hidden="true"></i>
         </button>
         <span class="topbar-title" id="topbar-title">Dashboard</span>
       </div>
-      <div class="topbar-right" style="position:relative;">
+      <div class="topbar-right">
         <button class="notif-btn" onclick="toggleNotif()" aria-label="Notificaciones — 3 nuevas">
-          <i class="ti ti-bell" style="font-size:18px;" aria-hidden="true"></i>
+          <i class="ti ti-bell" aria-hidden="true"></i>
           <span class="notif-badge" aria-hidden="true">3</span>
         </button>
-        <div class="notif-panel" id="notifPanel" role="region" aria-label="Panel de notificaciones">
-          <div class="notif-header"><span>Notificaciones</span><span class="pill" style="font-size:9px;">3 nuevas</span></div>
-          <div class="notif-item">
-            <div class="notif-row">
-              <div class="notif-dot" style="background:#f87171;"></div>
-              <div class="notif-content">
-                <div class="notif-title">Contrato por vencer — ENTEL</div>
-                <div class="notif-desc">El contrato de campaña de pantalla norte vence en 5 días. Contactar para renovar.</div>
-                <div class="notif-time">Hace 2 horas</div>
-              </div>
-            </div>
-          </div>
-          <div class="notif-item">
-            <div class="notif-row">
-              <div class="notif-dot" style="background:#22c55e;"></div>
-              <div class="notif-content">
-                <div class="notif-title">Plan renovado — Rest. 7 Toris</div>
-                <div class="notif-desc">El plan trimestral fue renovado exitosamente. Próxima facturación: 13 Sep 2026.</div>
-                <div class="notif-time">Hace 5 horas</div>
-              </div>
-            </div>
-          </div>
-          <div class="notif-item">
-            <div class="notif-row">
-              <div class="notif-dot" style="background:#fbbf24;"></div>
-              <div class="notif-content">
-                <div class="notif-title">Retraso de campaña — Banco Sol</div>
-                <div class="notif-desc">La campaña Flash no se activó a tiempo. Fecha comprometida: 10 Jun. Resolver hoy.</div>
-                <div class="notif-time">Ayer, 4:30 PM</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="user-info" role="button" aria-label="Perfil de usuario">
+        <div class="user-info" role="button" tabindex="0" aria-label="Perfil de usuario">
           <div class="user-avatar" aria-hidden="true">KM</div>
           <div class="user-meta">
             <span class="user-name">Karen Méndez</span>
@@ -191,351 +506,533 @@ tr:last-child td{border-bottom:none;}
       </div>
     </header>
 
+    <!-- NOTIFICATIONS PANEL (posicionado fuera del topbar para evitar clipping) -->
+    <div class="notif-panel" id="notifPanel" role="dialog" aria-label="Notificaciones">
+      <div class="notif-header">
+        <span>Notificaciones</span>
+        <span class="pill" style="font-size:9px;">3 nuevas</span>
+      </div>
+      <div class="notif-item">
+        <div class="notif-row">
+          <div class="notif-dot" style="background:#f87171;"></div>
+          <div class="notif-content">
+            <div class="notif-title">Contrato por vencer — ENTEL</div>
+            <div class="notif-desc">El contrato de campaña de pantalla norte vence en 5 días. Contactar para renovar.</div>
+            <div class="notif-time">Hace 2 horas</div>
+          </div>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-row">
+          <div class="notif-dot" style="background:#22c55e;"></div>
+          <div class="notif-content">
+            <div class="notif-title">Plan renovado — Rest. 7 Toris</div>
+            <div class="notif-desc">El plan trimestral fue renovado exitosamente. Próxima facturación: 13 Sep 2026.</div>
+            <div class="notif-time">Hace 5 horas</div>
+          </div>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-row">
+          <div class="notif-dot" style="background:#fbbf24;"></div>
+          <div class="notif-content">
+            <div class="notif-title">Retraso de campaña — Banco Sol</div>
+            <div class="notif-desc">La campaña Flash no se activó a tiempo. Fecha comprometida: 10 Jun. Resolver hoy.</div>
+            <div class="notif-time">Ayer, 4:30 PM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- CONTENT -->
     <main class="content" id="mainContent">
-      <!-- Will be populated by JS -->
+      <!-- Populated by JS -->
     </main>
-  </div>
-</div>
+  </div><!-- /.main -->
+</div><!-- /.layout -->
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
-const titles={dashboard:'Dashboard',clientes:'Clientes',contratos:'Contratos',servicios:'Servicios',planes:'Planes',reportes:'Reportes'};
-
-function toggleNotif(){
-  const p=document.getElementById('notifPanel');
-  p.classList.toggle('open');
+/* ── MOBILE SIDEBAR ── */
+function toggleMobile() {
+  const open = document.getElementById('sidebar').classList.toggle('mobile-open');
+  document.getElementById('overlay').classList.toggle('open', open);
+  document.getElementById('hamburgerBtn').setAttribute('aria-expanded', open);
 }
-document.addEventListener('click',function(e){
-  const p=document.getElementById('notifPanel');
-  if(!e.target.closest('.notif-btn')&&!e.target.closest('.notif-panel')) p.classList.remove('open');
-});
-function toggleMobile(){
-  document.getElementById('sidebar').classList.toggle('mobile-open');
-  document.getElementById('overlay').classList.toggle('open');
-}
-function closeMobile(){
+function closeMobile() {
   document.getElementById('sidebar').classList.remove('mobile-open');
   document.getElementById('overlay').classList.remove('open');
+  document.getElementById('hamburgerBtn').setAttribute('aria-expanded', 'false');
 }
 
-function showSection(id,btn){
-  document.querySelectorAll('.nav-item').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current');});
-  btn.classList.add('active');btn.setAttribute('aria-current','page');
-  document.getElementById('topbar-title').textContent=titles[id];
-  const c=document.getElementById('mainContent');
-  c.innerHTML='';
+/* ── NOTIFICATIONS ── */
+function toggleNotif() {
+  document.getElementById('notifPanel').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  const p = document.getElementById('notifPanel');
+  if (!e.target.closest('.notif-btn') && !e.target.closest('.notif-panel')) {
+    p.classList.remove('open');
+  }
+});
+
+/* ── SECTION ROUTER ── */
+const titles = {
+  dashboard: 'Dashboard', clientes: 'Clientes',
+  contratos: 'Contratos', servicios: 'Servicios',
+  planes: 'Planes', reportes: 'Reportes'
+};
+
+function showSection(id, btn) {
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.remove('active');
+    b.removeAttribute('aria-current');
+  });
+  btn.classList.add('active');
+  btn.setAttribute('aria-current', 'page');
+  document.getElementById('topbar-title').textContent = titles[id];
+  const c = document.getElementById('mainContent');
+  c.innerHTML = '';
   closeMobile();
   sections[id](c);
 }
 
-const sections={
-  dashboard:(c)=>{
-    c.innerHTML=`
-<div style="margin-bottom:20px;" class="flex-between">
-  <div><div class="section-title">BIENVENIDA, KAREN 👋</div><div class="section-sub">Resumen ejecutivo · Junio 2026</div></div>
-  <span class="pill"><i class="ti ti-circle-check" style="font-size:11px;" aria-hidden="true"></i> Sistema operativo</span>
-</div>
-<div class="stat-grid">
-  <div class="stat-card"><div class="stat-label">Recaudado total</div><div class="stat-val">Bs <span style="color:#e2e8f0;">142</span><span>,800</span></div><div class="stat-sub">↑ 18% vs mes anterior</div></div>
-  <div class="stat-card"><div class="stat-label">Clientes activos</div><div class="stat-val">38<span>+</span></div><div class="stat-sub">4 contratos por vencer</div></div>
-  <div class="stat-card"><div class="stat-label">Pantallas activas</div><div class="stat-val">12<span>/14</span></div><div class="stat-sub">2 en mantenimiento</div></div>
-  <div class="stat-card"><div class="stat-label">Campañas activas</div><div class="stat-val">9<span> camp.</span></div><div class="stat-sub">3 finalizan este mes</div></div>
-</div>
-<div class="grid-2">
-  <div class="card">
-    <div class="card-title">Impresiones por pantalla (may–jun)</div>
-    <div style="position:relative;height:200px;"><canvas id="chartPantallas" role="img" aria-label="Gráfica de barras de impresiones diarias por pantalla LED">Pantalla Centro: 7800, Norte: 3200, Sur: 4500, Rotonda Este: 2900, Av. Pedro: 3600.</canvas></div>
-  </div>
-  <div class="card">
-    <div class="card-title">Distribución de ingresos por plan</div>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
-      <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;"><span style="width:10px;height:10px;border-radius:2px;background:#22c55e;display:inline-block;"></span>Anual 42%</span>
-      <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;"><span style="width:10px;height:10px;border-radius:2px;background:#3b82f6;display:inline-block;"></span>Trimestral 31%</span>
-      <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;"><span style="width:10px;height:10px;border-radius:2px;background:#f59e0b;display:inline-block;"></span>Mensual 18%</span>
-      <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;"><span style="width:10px;height:10px;border-radius:2px;background:#8b5cf6;display:inline-block;"></span>Custom 9%</span>
-    </div>
-    <div style="position:relative;height:170px;"><canvas id="chartPlanes" role="img" aria-label="Gráfica circular de distribución de ingresos por tipo de plan">Anual 42%, Trimestral 31%, Mensual 18%, Custom 9%.</canvas></div>
-  </div>
-</div>
-<div class="card">
-  <div class="flex-between" style="margin-bottom:14px;"><div class="card-title" style="margin-bottom:0;">Clientes — vencimiento próximo</div><span class="pill-warn" style="font-size:10px;padding:3px 10px;">4 por vencer</span></div>
-  <div style="overflow-x:auto;">
-  <table>
-    <thead><tr><th>Cliente</th><th>Plan</th><th>Inicio</th><th>Vence</th><th>Estado</th><th>Progreso</th></tr></thead>
-    <tbody>
-      <tr>
-        <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-sm" aria-hidden="true">EN</div>ENTEL Bolivia</div></td>
-        <td>Anual Premium</td><td>15 Jun 2025</td><td>15 Jun 2026</td>
-        <td><span class="pill-danger" style="font-size:10px;padding:2px 8px;">5 días</span></td>
-        <td><div style="min-width:80px;"><div class="progress-bar"><div class="progress-fill" style="width:98%;background:#ef4444;"></div></div></div></td>
-      </tr>
-      <tr>
-        <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-sm" style="background:linear-gradient(135deg,#f59e0b,#d97706);" aria-hidden="true">7T</div>Rest. 7 Toris</div></td>
-        <td>Trimestral</td><td>14 Mar 2026</td><td>14 Sep 2026</td>
-        <td><span class="pill" style="font-size:10px;padding:2px 8px;">Activo</span></td>
-        <td><div style="min-width:80px;"><div class="progress-bar"><div class="progress-fill" style="width:50%;"></div></div></div></td>
-      </tr>
-      <tr>
-        <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-sm" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);" aria-hidden="true">BS</div>Banco Sol</div></td>
-        <td>A Medida</td><td>1 Ene 2026</td><td>31 Dic 2026</td>
-        <td><span class="pill-warn" style="font-size:10px;padding:2px 8px;">Camp. atrasada</span></td>
-        <td><div style="min-width:80px;"><div class="progress-bar"><div class="progress-fill" style="width:45%;background:#f59e0b;"></div></div></div></td>
-      </tr>
-      <tr>
-        <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-sm" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);" aria-hidden="true">FC</div>Farmacia Cruz</div></td>
-        <td>Mensual</td><td>15 May 2026</td><td>15 Jul 2026</td>
-        <td><span class="pill" style="font-size:10px;padding:2px 8px;">Activo</span></td>
-        <td><div style="min-width:80px;"><div class="progress-bar"><div class="progress-fill" style="width:40%;"></div></div></div></td>
-      </tr>
-    </tbody>
-  </table>
-  </div>
-</div>`;
-    loadCharts();
-  },
+/* ── SECTION RENDERERS ── */
+const sections = {
 
-  clientes:(c)=>{
-    c.innerHTML=`
-<div style="margin-bottom:18px;" class="flex-between">
-  <div><div class="section-title">CLIENTES</div><div class="section-sub">38 clientes activos en cartera</div></div>
-  <button class="btn-sm"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo cliente</button>
-</div>
-<div class="grid-3" style="margin-bottom:20px;">
-${[
-  {init:'EN',color:'linear-gradient(135deg,#22c55e,#16a34a)',name:'ENTEL Bolivia',tipo:'Telecomunicaciones',plan:'Anual Premium',contact:'Rodrigo Vargas',email:'rvargas@entel.bo',tel:'+591 3 462-0001',estado:'danger',eLabel:'Contrato vence'},
-  {init:'7T',color:'linear-gradient(135deg,#f59e0b,#d97706)',name:'Rest. 7 Toris',tipo:'Gastronomía',plan:'Trimestral',contact:'María Torres',email:'mtorres@7toris.com',tel:'+591 7 382-1234',estado:'ok',eLabel:'Activo'},
-  {init:'BS',color:'linear-gradient(135deg,#3b82f6,#1d4ed8)',name:'Banco Sol',tipo:'Financiero',plan:'A Medida',contact:'Carlos Medina',email:'cmedina@bancosol.bo',tel:'+591 3 461-5500',estado:'warn',eLabel:'Camp. atrasada'},
-  {init:'FC',color:'linear-gradient(135deg,#8b5cf6,#6d28d9)',name:'Farmacia Cruz',tipo:'Salud',plan:'Mensual',contact:'Laura Gómez',email:'lgomez@farcruz.bo',tel:'+591 7 655-3344',estado:'ok',eLabel:'Activo'},
-  {init:'MO',color:'linear-gradient(135deg,#ec4899,#9d174d)',name:'Moda Oriental',tipo:'Retail',plan:'Trimestral',contact:'Ana Saucedo',email:'ana@modaoriental.com',tel:'+591 7 201-9988',estado:'ok',eLabel:'Activo'},
-  {init:'HT',color:'linear-gradient(135deg,#06b6d4,#0e7490)',name:'Hotel Trinidad',tipo:'Turismo',plan:'Anual',contact:'Jorge Ibáñez',email:'jibañez@hoteltrinidad.bo',tel:'+591 3 462-7700',estado:'ok',eLabel:'Activo'},
-].map(cl=>`
-<div class="contact-card">
-  <div style="display:flex;align-items:flex-start;gap:10px;">
-    <div class="client-avatar" style="background:${cl.color};" aria-hidden="true">${cl.init}</div>
-    <div style="flex:1;min-width:0;">
-      <div style="font-size:13px;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cl.name}</div>
-      <div style="font-size:10px;color:#64748b;">${cl.tipo}</div>
-    </div>
-    <span class="${cl.estado==='ok'?'pill':cl.estado==='warn'?'pill-warn':'pill-danger'}" style="font-size:9px;white-space:nowrap;">${cl.eLabel}</span>
-  </div>
-  <div style="height:1px;background:#1a2428;"></div>
-  <div style="display:grid;gap:5px;">
-    <div style="font-size:11px;color:#64748b;"><i class="ti ti-credit-card" style="font-size:12px;" aria-hidden="true"></i> ${cl.plan}</div>
-    <div style="font-size:11px;color:#64748b;"><i class="ti ti-user" style="font-size:12px;" aria-hidden="true"></i> ${cl.contact}</div>
-    <div style="font-size:11px;color:#4ade80;word-break:break-all;"><i class="ti ti-mail" style="font-size:12px;" aria-hidden="true"></i> ${cl.email}</div>
-    <div style="font-size:11px;color:#64748b;"><i class="ti ti-phone" style="font-size:12px;" aria-hidden="true"></i> ${cl.tel}</div>
-  </div>
-</div>`).join('')}
-</div>`;
-  },
-
-  contratos:(c)=>{
-    c.innerHTML=`
-<div style="margin-bottom:18px;" class="flex-between">
-  <div><div class="section-title">CONTRATOS ACTIVOS</div><div class="section-sub">6 contratos vigentes</div></div>
-  <button class="btn-sm"><i class="ti ti-file-plus" aria-hidden="true"></i> Nuevo contrato</button>
-</div>
-${[
-  {init:'EN',color:'linear-gradient(135deg,#22c55e,#16a34a)',empresa:'ENTEL Bolivia',contrato:'ELEM-2025-001',pantalla:'Pantalla Norte · Av. 18 de Noviembre',plan:'Anual Premium',inicio:'15 Jun 2025',fin:'15 Jun 2026',monto:'Bs. 7,440',estado:'danger',eLabel:'Vence en 5 días',clausulas:['Duración: 12 meses, renovable por acuerdo mutuo con 30 días de anticipación.','Exhibición mínima: 60 segundos por ciclo de rotación, no menos de 6 veces por hora.','El cliente proveerá artes gráficas en formato MP4/PNG con resolución mínima 1920×1080.','Elemental garantiza disponibilidad del 99% del tiempo de transmisión mensual.','En caso de incumplimiento, penalidad del 10% sobre el monto mensual correspondiente.']},
-  {init:'7T',color:'linear-gradient(135deg,#f59e0b,#d97706)',empresa:'Rest. 7 Toris',contrato:'ELEM-2026-004',pantalla:'Pantalla Centro · Plaza Principal',plan:'Trimestral',inicio:'14 Mar 2026',fin:'14 Sep 2026',monto:'Bs. 2,370',estado:'ok',eLabel:'Renovado',clausulas:['Duración: 3 meses por ciclo, renovación automática salvo aviso contrario.','Exhibición: 45 segundos por rotación en horario 06:00–22:00.','1 pieza gráfica incluida por trimestre; adicionales a Bs. 150 c/u.','Cambios de arte con 48h de anticipación mínima.']},
-  {init:'BS',color:'linear-gradient(135deg,#3b82f6,#1d4ed8)',empresa:'Banco Sol',contrato:'ELEM-2026-001',pantalla:'Pantallas Norte + Centro + Sur (3 pantallas)',plan:'A Medida',inicio:'1 Ene 2026',fin:'31 Dic 2026',monto:'Bs. 18,000',estado:'warn',eLabel:'Campaña atrasada',clausulas:['Contrato anual integral 360°: incluye diseño, estrategia y reportes quincenales.','Tiempo de emisión: 90 segundos por rotación en las 3 pantallas contratadas.','Elemental se compromete a activar campañas en máximo 48h tras aprobación del arte.','Banco Sol puede solicitar hasta 4 cambios de pieza gráfica por trimestre sin costo.','Cláusula de penalidad: retraso en activación superior a 72h genera descuento del 5% en factura mensual.']},
-].map(ct=>`
-<div class="card" style="margin-bottom:14px;">
-  <div class="flex-between" style="margin-bottom:14px;">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div class="client-avatar" style="background:${ct.color};width:38px;height:38px;font-size:13px;" aria-hidden="true">${ct.init}</div>
-      <div>
-        <div style="font-size:14px;font-weight:700;color:#e2e8f0;">${ct.empresa}</div>
-        <div style="font-size:10px;color:#64748b;">${ct.contrato}</div>
-      </div>
-    </div>
-    <span class="${ct.estado==='ok'?'pill':ct.estado==='warn'?'pill-warn':'pill-danger'}" style="font-size:10px;">${ct.eLabel}</span>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px;">
-    <div><div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Servicio</div><div style="font-size:11px;color:#94a3b8;">${ct.pantalla}</div></div>
-    <div><div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Plan</div><div style="font-size:11px;color:#94a3b8;">${ct.plan}</div></div>
-    <div><div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Inicio</div><div style="font-size:11px;color:#94a3b8;">${ct.inicio}</div></div>
-    <div><div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Vencimiento</div><div style="font-size:11px;color:#94a3b8;">${ct.fin}</div></div>
-    <div><div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Monto total</div><div style="font-size:13px;font-weight:700;color:#22c55e;">${ct.monto}</div></div>
-  </div>
-  <div><div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">Cláusulas contractuales</div>${ct.clausulas.map(cl=>`<div class="clause">${cl}</div>`).join('')}</div>
-</div>`).join('')}`;
-  },
-
-  servicios:(c)=>{
-    c.innerHTML=`
-<div style="margin-bottom:18px;">
-  <div class="section-title">SERVICIOS</div>
-  <div class="section-sub">Pantallas y campañas disponibles</div>
-</div>
-<div class="grid-2" style="margin-bottom:20px;">
-  <div class="card">
-    <div class="card-title">Pantallas LED activas</div>
-    ${[
-      {name:'Pantalla Norte',loc:'Av. 18 de Noviembre',imp:'3,200 imp/día',est:'ok',res:'LED 4K'},
-      {name:'Pantalla Centro',loc:'Plaza Principal',imp:'7,800 imp/día',est:'ok',res:'LED PREMIUM'},
-      {name:'Pantalla Sur',loc:'Rotonda 3er Anillo',imp:'4,500 imp/día',est:'ok',res:'LED 4K'},
-      {name:'Pantalla Av. Pedro',loc:'Av. Pedro Ignacio Muiba',imp:'3,600 imp/día',est:'ok',res:'LED 4K'},
-      {name:'Pantalla Aeropuerto',loc:'Ruta al Aeropuerto',imp:'2,100 imp/día',est:'warn',res:'LED HD'},
-      {name:'Pantalla Centro Com.',loc:'C.C. El Manguito',imp:'1,900 imp/día',est:'maint',res:'LED HD'},
-    ].map(s=>`
-    <div class="service-row">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div class="icon-wrap"><i class="ti ti-device-tv" style="font-size:16px;color:#22c55e;" aria-hidden="true"></i></div>
+  /* ─── DASHBOARD ─── */
+  dashboard: (c) => {
+    c.innerHTML = `
+      <div class="flex-between" style="margin-bottom:16px;">
         <div>
-          <div style="font-size:12px;font-weight:600;color:#e2e8f0;">${s.name}</div>
-          <div style="font-size:10px;color:#64748b;">${s.loc}</div>
+          <div class="section-title">BIENVENIDA, KAREN 👋</div>
+          <div class="section-sub">Resumen ejecutivo · Junio 2026</div>
+        </div>
+        <span class="pill" style="flex-shrink:0;"><i class="ti ti-circle-check" style="font-size:11px;"></i> Operativo</span>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Recaudado total</div>
+          <div class="stat-val">Bs <span style="color:#e2e8f0;font-size:inherit;">142</span><span>,800</span></div>
+          <div class="stat-sub">↑ 18% vs mes anterior</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Clientes activos</div>
+          <div class="stat-val">38<span>+</span></div>
+          <div class="stat-sub">4 contratos por vencer</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pantallas activas</div>
+          <div class="stat-val">12<span>/14</span></div>
+          <div class="stat-sub">2 en mantenimiento</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Campañas activas</div>
+          <div class="stat-val">9<span> camp.</span></div>
+          <div class="stat-sub">3 finalizan este mes</div>
         </div>
       </div>
-      <div style="text-align:right;">
-        <div style="font-size:11px;color:#22c55e;font-weight:600;">${s.imp}</div>
-        <span class="${s.est==='ok'?'pill':s.est==='warn'?'pill-warn':'pill-danger'}" style="font-size:9px;">${s.est==='ok'?s.res:s.est==='warn'?'Revisión':s.res}</span>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Impresiones por pantalla</div>
+          <div style="position:relative;height:200px;">
+            <canvas id="chartPantallas" role="img" aria-label="Impresiones diarias por pantalla"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Distribución de ingresos por plan</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;"><span style="width:10px;height:10px;border-radius:2px;background:#22c55e;display:inline-block;"></span>Anual 42%</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;"><span style="width:10px;height:10px;border-radius:2px;background:#3b82f6;display:inline-block;"></span>Trimestral 31%</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;"><span style="width:10px;height:10px;border-radius:2px;background:#f59e0b;display:inline-block;"></span>Mensual 18%</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;"><span style="width:10px;height:10px;border-radius:2px;background:#8b5cf6;display:inline-block;"></span>Custom 9%</span>
+          </div>
+          <div style="position:relative;height:170px;">
+            <canvas id="chartPlanes" role="img" aria-label="Distribución de ingresos por tipo de plan"></canvas>
+          </div>
+        </div>
       </div>
-    </div>`).join('')}
-  </div>
-  <div class="card">
-    <div class="card-title">Campañas activas</div>
-    ${[
-      {name:'Campaña ENTEL',tipo:'Branding Anual',pantallas:'Pantalla Norte',est:'danger',prog:98},
-      {name:'Campaña Banco Sol',tipo:'Integral 360°',pantallas:'Norte + Centro + Sur',est:'warn',prog:45},
-      {name:'Campaña 7 Toris',tipo:'Flash Temporada',pantallas:'Pantalla Centro',est:'ok',prog:50},
-      {name:'Campaña Farmacia Cruz',tipo:'Lanzamiento',pantallas:'Pantalla Sur',est:'ok',prog:40},
-      {name:'Campaña Moda Oriental',tipo:'Branding',pantallas:'Pantalla Av. Pedro',est:'ok',prog:65},
-    ].map(cam=>`
-    <div class="service-row">
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:12px;font-weight:600;color:#e2e8f0;">${cam.name}</div>
-        <div style="font-size:10px;color:#64748b;margin-bottom:5px;">${cam.tipo} · ${cam.pantallas}</div>
-        <div class="progress-bar"><div class="progress-fill" style="width:${cam.prog}%;${cam.est==='danger'?'background:#ef4444':cam.est==='warn'?'background:#f59e0b':''}"></div></div>
-        <div style="font-size:9px;color:#334155;margin-top:3px;">${cam.prog}% completado</div>
-      </div>
-      <div style="margin-left:12px;">
-        <span class="${cam.est==='ok'?'pill':cam.est==='warn'?'pill-warn':'pill-danger'}" style="font-size:9px;">${cam.est==='ok'?'Activa':cam.est==='warn'?'Atrasada':'Urgente'}</span>
-      </div>
-    </div>`).join('')}
-  </div>
-</div>`;
+
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:14px;">
+          <div class="card-title" style="margin-bottom:0;">Clientes — vencimiento próximo</div>
+          <span class="pill-warn" style="font-size:10px;padding:3px 10px;">4 por vencer</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th><th>Plan</th>
+                <th>Vence</th><th>Estado</th><th>Progreso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-sm">EN</div>ENTEL Bolivia</div></td>
+                <td>Anual Premium</td><td>15 Jun 2026</td>
+                <td><span class="pill-danger" style="font-size:10px;padding:2px 8px;">5 días</span></td>
+                <td><div style="min-width:70px;"><div class="progress-bar"><div class="progress-fill" style="width:98%;background:#ef4444;"></div></div></div></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-sm" style="background:linear-gradient(135deg,#f59e0b,#d97706);">7T</div>Rest. 7 Toris</div></td>
+                <td>Trimestral</td><td>14 Sep 2026</td>
+                <td><span class="pill" style="font-size:10px;padding:2px 8px;">Activo</span></td>
+                <td><div style="min-width:70px;"><div class="progress-bar"><div class="progress-fill" style="width:50%;"></div></div></div></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-sm" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);">BS</div>Banco Sol</div></td>
+                <td>A Medida</td><td>31 Dic 2026</td>
+                <td><span class="pill-warn" style="font-size:10px;padding:2px 8px;">Atrasado</span></td>
+                <td><div style="min-width:70px;"><div class="progress-bar"><div class="progress-fill" style="width:45%;background:#f59e0b;"></div></div></div></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-sm" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);">FC</div>Farmacia Cruz</div></td>
+                <td>Mensual</td><td>15 Jul 2026</td>
+                <td><span class="pill" style="font-size:10px;padding:2px 8px;">Activo</span></td>
+                <td><div style="min-width:70px;"><div class="progress-bar"><div class="progress-fill" style="width:40%;"></div></div></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+    loadDashCharts();
   },
 
-  planes:(c)=>{
-    c.innerHTML=`
-<div style="margin-bottom:18px;">
-  <div class="section-title">PLANES</div>
-  <div class="section-sub">Distribución y estado de planes contratados</div>
-</div>
-<div class="stat-grid" style="margin-bottom:20px;">
-  <div class="stat-card"><div class="stat-label">Plan mensual</div><div class="stat-val">8<span> clientes</span></div><div class="stat-sub">Bs. 890/mes c/u</div></div>
-  <div class="stat-card"><div class="stat-label">Plan trimestral</div><div class="stat-val">14<span> clientes</span></div><div class="stat-sub">Bs. 790/mes c/u</div></div>
-  <div class="stat-card"><div class="stat-label">Plan anual</div><div class="stat-val">12<span> clientes</span></div><div class="stat-sub">Bs. 620/mes c/u</div></div>
-  <div class="stat-card"><div class="stat-label">A medida</div><div class="stat-val">4<span> clientes</span></div><div class="stat-sub">Precio variable</div></div>
-</div>
-<div class="card">
-  <div class="card-title">Detalle de planes por cliente</div>
-  <div style="overflow-x:auto;">
-  <table>
-    <thead><tr><th>Cliente</th><th>Plan</th><th>Precio</th><th>Inicio</th><th>Renovación</th><th>Estado</th></tr></thead>
-    <tbody>
-    ${[
+  /* ─── CLIENTES ─── */
+  clientes: (c) => {
+    const clientes = [
+      {init:'EN',color:'linear-gradient(135deg,#22c55e,#16a34a)',name:'ENTEL Bolivia',tipo:'Telecomunicaciones',plan:'Anual Premium',contact:'Rodrigo Vargas',email:'rvargas@entel.bo',tel:'+591 3 462-0001',estado:'danger',eLabel:'Vence pronto'},
+      {init:'7T',color:'linear-gradient(135deg,#f59e0b,#d97706)',name:'Rest. 7 Toris',tipo:'Gastronomía',plan:'Trimestral',contact:'María Torres',email:'mtorres@7toris.com',tel:'+591 7 382-1234',estado:'ok',eLabel:'Activo'},
+      {init:'BS',color:'linear-gradient(135deg,#3b82f6,#1d4ed8)',name:'Banco Sol',tipo:'Financiero',plan:'A Medida',contact:'Carlos Medina',email:'cmedina@bancosol.bo',tel:'+591 3 461-5500',estado:'warn',eLabel:'Camp. atrasada'},
+      {init:'FC',color:'linear-gradient(135deg,#8b5cf6,#6d28d9)',name:'Farmacia Cruz',tipo:'Salud',plan:'Mensual',contact:'Laura Gómez',email:'lgomez@farcruz.bo',tel:'+591 7 655-3344',estado:'ok',eLabel:'Activo'},
+      {init:'MO',color:'linear-gradient(135deg,#ec4899,#9d174d)',name:'Moda Oriental',tipo:'Retail',plan:'Trimestral',contact:'Ana Saucedo',email:'ana@modaoriental.com',tel:'+591 7 201-9988',estado:'ok',eLabel:'Activo'},
+      {init:'HT',color:'linear-gradient(135deg,#06b6d4,#0e7490)',name:'Hotel Trinidad',tipo:'Turismo',plan:'Anual',contact:'Jorge Ibáñez',email:'jibañez@hoteltrinidad.bo',tel:'+591 3 462-7700',estado:'ok',eLabel:'Activo'},
+    ];
+    c.innerHTML = `
+      <div class="flex-between" style="margin-bottom:16px;">
+        <div>
+          <div class="section-title">CLIENTES</div>
+          <div class="section-sub">38 clientes activos en cartera</div>
+        </div>
+        <button class="btn-sm"><i class="ti ti-plus"></i> Nuevo</button>
+      </div>
+      <div class="grid-3">
+        ${clientes.map(cl => `
+        <div class="contact-card">
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div class="client-avatar" style="background:${cl.color};">${cl.init}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cl.name}</div>
+              <div style="font-size:10px;color:#64748b;">${cl.tipo}</div>
+            </div>
+            <span class="${cl.estado==='ok'?'pill':cl.estado==='warn'?'pill-warn':'pill-danger'}" style="font-size:9px;white-space:nowrap;flex-shrink:0;">${cl.eLabel}</span>
+          </div>
+          <div style="height:1px;background:#1a2428;"></div>
+          <div style="display:grid;gap:5px;">
+            <div style="font-size:11px;color:#64748b;"><i class="ti ti-credit-card" style="font-size:12px;"></i> ${cl.plan}</div>
+            <div style="font-size:11px;color:#64748b;"><i class="ti ti-user" style="font-size:12px;"></i> ${cl.contact}</div>
+            <div style="font-size:11px;color:#4ade80;word-break:break-all;"><i class="ti ti-mail" style="font-size:12px;"></i> ${cl.email}</div>
+            <div style="font-size:11px;color:#64748b;"><i class="ti ti-phone" style="font-size:12px;"></i> ${cl.tel}</div>
+          </div>
+        </div>`).join('')}
+      </div>`;
+  },
+
+  /* ─── CONTRATOS ─── */
+  contratos: (c) => {
+    const contratos = [
+      {init:'EN',color:'linear-gradient(135deg,#22c55e,#16a34a)',empresa:'ENTEL Bolivia',contrato:'ELEM-2025-001',pantalla:'Pantalla Norte · Av. 18 de Noviembre',plan:'Anual Premium',inicio:'15 Jun 2025',fin:'15 Jun 2026',monto:'Bs. 7,440',estado:'danger',eLabel:'Vence en 5 días',
+        clausulas:['Duración: 12 meses, renovable con 30 días de anticipación.','Exhibición mínima: 60 seg. por ciclo, no menos de 6 veces/hora.','El cliente proveerá artes en MP4/PNG, resolución mínima 1920×1080.','Elemental garantiza disponibilidad del 99% mensual.','Penalidad por incumplimiento: 10% del monto mensual.']},
+      {init:'7T',color:'linear-gradient(135deg,#f59e0b,#d97706)',empresa:'Rest. 7 Toris',contrato:'ELEM-2026-004',pantalla:'Pantalla Centro · Plaza Principal',plan:'Trimestral',inicio:'14 Mar 2026',fin:'14 Sep 2026',monto:'Bs. 2,370',estado:'ok',eLabel:'Activo',
+        clausulas:['Duración: 3 meses, renovación automática salvo aviso contrario.','Exhibición: 45 seg. por rotación en horario 06:00–22:00.','1 pieza gráfica incluida por trimestre; adicionales a Bs. 150.','Cambios de arte con 48h de anticipación mínima.']},
+      {init:'BS',color:'linear-gradient(135deg,#3b82f6,#1d4ed8)',empresa:'Banco Sol',contrato:'ELEM-2026-001',pantalla:'Pantallas Norte + Centro + Sur (3 pantallas)',plan:'A Medida',inicio:'1 Ene 2026',fin:'31 Dic 2026',monto:'Bs. 18,000',estado:'warn',eLabel:'Campaña atrasada',
+        clausulas:['Contrato anual integral 360°: incluye diseño, estrategia y reportes quincenales.','Tiempo de emisión: 90 seg. por rotación en las 3 pantallas.','Activación de campañas en máximo 48h tras aprobación del arte.','Hasta 4 cambios de pieza por trimestre sin costo.','Penalidad por retraso mayor a 72h: descuento del 5% en factura mensual.']},
+    ];
+    c.innerHTML = `
+      <div class="flex-between" style="margin-bottom:16px;">
+        <div>
+          <div class="section-title">CONTRATOS ACTIVOS</div>
+          <div class="section-sub">6 contratos vigentes</div>
+        </div>
+        <button class="btn-sm"><i class="ti ti-file-plus"></i> Nuevo</button>
+      </div>
+      ${contratos.map(ct => `
+      <div class="card" style="margin-bottom:12px;">
+        <div class="flex-between" style="margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="client-avatar" style="background:${ct.color};width:38px;height:38px;font-size:13px;">${ct.init}</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:#e2e8f0;">${ct.empresa}</div>
+              <div style="font-size:10px;color:#64748b;">${ct.contrato}</div>
+            </div>
+          </div>
+          <span class="${ct.estado==='ok'?'pill':ct.estado==='warn'?'pill-warn':'pill-danger'}" style="font-size:10px;flex-shrink:0;">${ct.eLabel}</span>
+        </div>
+        <div class="contract-meta" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;">
+          <div><div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Servicio</div><div style="font-size:11px;color:#94a3b8;">${ct.pantalla}</div></div>
+          <div><div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Plan</div><div style="font-size:11px;color:#94a3b8;">${ct.plan}</div></div>
+          <div><div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Inicio</div><div style="font-size:11px;color:#94a3b8;">${ct.inicio}</div></div>
+          <div><div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Vencimiento</div><div style="font-size:11px;color:#94a3b8;">${ct.fin}</div></div>
+          <div><div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">Monto total</div><div style="font-size:14px;font-weight:700;color:#22c55e;">${ct.monto}</div></div>
+        </div>
+        <div>
+          <div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">Cláusulas contractuales</div>
+          ${ct.clausulas.map(cl => `<div class="clause">${cl}</div>`).join('')}
+        </div>
+      </div>`).join('')}`;
+  },
+
+  /* ─── SERVICIOS ─── */
+  servicios: (c) => {
+    c.innerHTML = `
+      <div style="margin-bottom:16px;">
+        <div class="section-title">SERVICIOS</div>
+        <div class="section-sub">Pantallas y campañas disponibles</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Pantallas LED activas</div>
+          ${[
+            {name:'Pantalla Norte',loc:'Av. 18 de Noviembre',imp:'3,200 imp/día',est:'ok',res:'LED 4K'},
+            {name:'Pantalla Centro',loc:'Plaza Principal',imp:'7,800 imp/día',est:'ok',res:'LED PREMIUM'},
+            {name:'Pantalla Sur',loc:'Rotonda 3er Anillo',imp:'4,500 imp/día',est:'ok',res:'LED 4K'},
+            {name:'Pantalla Av. Pedro',loc:'Av. Pedro Ignacio Muiba',imp:'3,600 imp/día',est:'ok',res:'LED 4K'},
+            {name:'Pantalla Aeropuerto',loc:'Ruta al Aeropuerto',imp:'2,100 imp/día',est:'warn',res:'LED HD'},
+            {name:'Pantalla Centro Com.',loc:'C.C. El Manguito',imp:'1,900 imp/día',est:'danger',res:'LED HD'},
+          ].map(s => `
+          <div class="service-row">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+              <div class="icon-wrap"><i class="ti ti-device-tv" style="font-size:16px;color:#22c55e;"></i></div>
+              <div style="min-width:0;">
+                <div style="font-size:12px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+                <div style="font-size:10px;color:#64748b;">${s.loc}</div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;margin-left:8px;">
+              <div style="font-size:11px;color:#22c55e;font-weight:600;">${s.imp}</div>
+              <span class="${s.est==='ok'?'pill':s.est==='warn'?'pill-warn':'pill-danger'}" style="font-size:9px;">${s.est==='ok'?s.res:s.est==='warn'?'Revisión':'Mantenim.'}</span>
+            </div>
+          </div>`).join('')}
+        </div>
+
+        <div class="card">
+          <div class="card-title">Campañas activas</div>
+          ${[
+            {name:'Campaña ENTEL',tipo:'Branding Anual',pantallas:'Norte',est:'danger',prog:98},
+            {name:'Campaña Banco Sol',tipo:'Integral 360°',pantallas:'Norte + Centro + Sur',est:'warn',prog:45},
+            {name:'Campaña 7 Toris',tipo:'Flash Temporada',pantallas:'Centro',est:'ok',prog:50},
+            {name:'Campaña Farmacia Cruz',tipo:'Lanzamiento',pantallas:'Sur',est:'ok',prog:40},
+            {name:'Campaña Moda Oriental',tipo:'Branding',pantallas:'Av. Pedro',est:'ok',prog:65},
+          ].map(cam => `
+          <div class="service-row">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12px;font-weight:600;color:#e2e8f0;">${cam.name}</div>
+              <div style="font-size:10px;color:#64748b;margin-bottom:5px;">${cam.tipo} · ${cam.pantallas}</div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${cam.prog}%;${cam.est==='danger'?'background:#ef4444;':cam.est==='warn'?'background:#f59e0b;':''}"></div>
+              </div>
+              <div style="font-size:9px;color:#334155;margin-top:3px;">${cam.prog}% completado</div>
+            </div>
+            <div style="margin-left:12px;flex-shrink:0;">
+              <span class="${cam.est==='ok'?'pill':cam.est==='warn'?'pill-warn':'pill-danger'}" style="font-size:9px;">${cam.est==='ok'?'Activa':cam.est==='warn'?'Atrasada':'Urgente'}</span>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+  },
+
+  /* ─── PLANES ─── */
+  planes: (c) => {
+    const rows = [
       {init:'EN',color:'linear-gradient(135deg,#22c55e,#16a34a)',name:'ENTEL Bolivia',plan:'Anual Premium',precio:'Bs. 620/mes',inicio:'Jun 2025',renov:'Jun 2026',est:'danger',eL:'Urgente'},
       {init:'BS',color:'linear-gradient(135deg,#3b82f6,#1d4ed8)',name:'Banco Sol',plan:'A Medida',precio:'Bs. 1,500/mes',inicio:'Ene 2026',renov:'Dic 2026',est:'warn',eL:'Atrasado'},
       {init:'7T',color:'linear-gradient(135deg,#f59e0b,#d97706)',name:'Rest. 7 Toris',plan:'Trimestral',precio:'Bs. 790/mes',inicio:'Mar 2026',renov:'Sep 2026',est:'ok',eL:'Al día'},
       {init:'FC',color:'linear-gradient(135deg,#8b5cf6,#6d28d9)',name:'Farmacia Cruz',plan:'Mensual',precio:'Bs. 890/mes',inicio:'May 2026',renov:'Jul 2026',est:'ok',eL:'Al día'},
       {init:'MO',color:'linear-gradient(135deg,#ec4899,#9d174d)',name:'Moda Oriental',plan:'Trimestral',precio:'Bs. 790/mes',inicio:'Apr 2026',renov:'Oct 2026',est:'ok',eL:'Al día'},
       {init:'HT',color:'linear-gradient(135deg,#06b6d4,#0e7490)',name:'Hotel Trinidad',plan:'Anual',precio:'Bs. 620/mes',inicio:'Feb 2026',renov:'Feb 2027',est:'ok',eL:'Al día'},
-    ].map(r=>`<tr>
-      <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-sm" style="background:${r.color};" aria-hidden="true">${r.init}</div>${r.name}</div></td>
-      <td>${r.plan}</td><td style="color:#22c55e;font-weight:600;">${r.precio}</td>
-      <td>${r.inicio}</td><td>${r.renov}</td>
-      <td><span class="${r.est==='ok'?'pill':r.est==='warn'?'pill-warn':'pill-danger'}" style="font-size:10px;">${r.eL}</span></td>
-    </tr>`).join('')}
-    </tbody>
-  </table>
-  </div>
-</div>`;
+    ];
+    c.innerHTML = `
+      <div style="margin-bottom:16px;">
+        <div class="section-title">PLANES</div>
+        <div class="section-sub">Distribución y estado de planes contratados</div>
+      </div>
+      <div class="stat-grid" style="margin-bottom:16px;">
+        <div class="stat-card"><div class="stat-label">Plan mensual</div><div class="stat-val">8<span> clientes</span></div><div class="stat-sub">Bs. 890/mes c/u</div></div>
+        <div class="stat-card"><div class="stat-label">Trimestral</div><div class="stat-val">14<span> clientes</span></div><div class="stat-sub">Bs. 790/mes c/u</div></div>
+        <div class="stat-card"><div class="stat-label">Plan anual</div><div class="stat-val">12<span> clientes</span></div><div class="stat-sub">Bs. 620/mes c/u</div></div>
+        <div class="stat-card"><div class="stat-label">A medida</div><div class="stat-val">4<span> clientes</span></div><div class="stat-sub">Precio variable</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Detalle por cliente</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Cliente</th><th>Plan</th><th>Precio</th><th>Renovación</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-sm" style="background:${r.color};">${r.init}</div>${r.name}</div></td>
+                <td>${r.plan}</td>
+                <td style="color:#22c55e;font-weight:600;">${r.precio}</td>
+                <td>${r.renov}</td>
+                <td><span class="${r.est==='ok'?'pill':r.est==='warn'?'pill-warn':'pill-danger'}" style="font-size:10px;">${r.eL}</span></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
   },
 
-  reportes:(c)=>{
-    c.innerHTML=`
-<div style="margin-bottom:18px;" class="flex-between">
-  <div><div class="section-title">REPORTES GENERALES</div><div class="section-sub">Período: Enero – Junio 2026</div></div>
-  <button class="btn-sm"><i class="ti ti-download" aria-hidden="true"></i> Exportar PDF</button>
-</div>
-<div class="stat-grid" style="margin-bottom:20px;">
-  <div class="stat-card"><div class="stat-label">Total facturado (2026)</div><div class="stat-val">Bs <span style="color:#e2e8f0;">142</span><span>,800</span></div><div class="stat-sub">Meta anual: Bs. 280,000</div></div>
-  <div class="stat-card"><div class="stat-label">Impresiones totales</div><div class="stat-val">4.2<span>M</span></div><div class="stat-sub">+22% vs sem. anterior</div></div>
-  <div class="stat-card"><div class="stat-label">Campañas completadas</div><div class="stat-val">17<span> camp.</span></div><div class="stat-sub">Tasa de éxito: 89%</div></div>
-  <div class="stat-card"><div class="stat-label">Retención de clientes</div><div class="stat-val">91<span>%</span></div><div class="stat-sub">Renovaciones en tiempo</div></div>
-</div>
-<div class="grid-2">
-  <div class="card">
-    <div class="card-title">Facturación mensual 2026 (Bs.)</div>
-    <div style="position:relative;height:210px;"><canvas id="chartFacturacion" role="img" aria-label="Gráfica de línea de facturación mensual de enero a junio 2026">Enero: 21000, Febrero: 19500, Marzo: 23800, Abril: 24200, Mayo: 26100, Junio: 28200.</canvas></div>
-  </div>
-  <div class="card">
-    <div class="card-title">Impresiones por pantalla — acumulado</div>
-    <div style="position:relative;height:210px;"><canvas id="chartImpAcum" role="img" aria-label="Gráfica de barras horizontales de impresiones acumuladas por pantalla">Centro Premium 1,404,000; Sur 810,000; Av. Pedro 648,000; Norte 576,000; Aeropuerto 378,000.</canvas></div>
-  </div>
-</div>
-<div class="card">
-  <div class="card-title">Resumen por campaña — Junio 2026</div>
-  <div style="overflow-x:auto;">
-  <table>
-    <thead><tr><th>Campaña</th><th>Tipo</th><th>Pantallas</th><th>Impresiones</th><th>Monto</th><th>Estado</th></tr></thead>
-    <tbody>
-    ${[
-      ['ENTEL Bolivia','Branding Anual','Norte','576,000','Bs. 7,440','danger','Urgente'],
-      ['Banco Sol','Integral 360°','Norte+Centro+Sur','1,296,000','Bs. 18,000','warn','Atrasada'],
-      ['Rest. 7 Toris','Flash Temporada','Centro','702,000','Bs. 2,370','ok','Activa'],
-      ['Farmacia Cruz','Lanzamiento','Sur','405,000','Bs. 890','ok','Activa'],
-      ['Moda Oriental','Branding','Av. Pedro','324,000','Bs. 2,370','ok','Activa'],
-      ['Hotel Trinidad','Anual','Sur','486,000','Bs. 7,440','ok','Activa'],
-    ].map(r=>`<tr>
-      <td style="font-weight:600;color:#e2e8f0;">${r[0]}</td>
-      <td>${r[1]}</td><td>${r[2]}</td>
-      <td style="color:#22c55e;">${r[3]}</td>
-      <td style="font-weight:600;">${r[4]}</td>
-      <td><span class="${r[5]==='ok'?'pill':r[5]==='warn'?'pill-warn':'pill-danger'}" style="font-size:10px;">${r[6]}</span></td>
-    </tr>`).join('')}
-    </tbody>
-  </table>
-  </div>
-</div>`;
+  /* ─── REPORTES ─── */
+  reportes: (c) => {
+    c.innerHTML = `
+      <div class="flex-between" style="margin-bottom:16px;">
+        <div>
+          <div class="section-title">REPORTES</div>
+          <div class="section-sub">Período: Enero – Junio 2026</div>
+        </div>
+        <button class="btn-sm"><i class="ti ti-download"></i> Exportar</button>
+      </div>
+      <div class="stat-grid" style="margin-bottom:16px;">
+        <div class="stat-card"><div class="stat-label">Facturado 2026</div><div class="stat-val">Bs <span style="color:#e2e8f0;font-size:inherit;">142</span><span>,800</span></div><div class="stat-sub">Meta: Bs. 280,000</div></div>
+        <div class="stat-card"><div class="stat-label">Impresiones</div><div class="stat-val">4.2<span>M</span></div><div class="stat-sub">+22% vs sem. anterior</div></div>
+        <div class="stat-card"><div class="stat-label">Campañas ok</div><div class="stat-val">17<span> camp.</span></div><div class="stat-sub">Tasa éxito: 89%</div></div>
+        <div class="stat-card"><div class="stat-label">Retención</div><div class="stat-val">91<span>%</span></div><div class="stat-sub">Renovaciones en tiempo</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Facturación mensual 2026 (Bs.)</div>
+          <div style="position:relative;height:200px;">
+            <canvas id="chartFacturacion" role="img" aria-label="Facturación mensual de enero a junio 2026"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Impresiones acumuladas por pantalla</div>
+          <div style="position:relative;height:200px;">
+            <canvas id="chartImpAcum" role="img" aria-label="Impresiones acumuladas por pantalla"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Resumen por campaña — Junio 2026</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Campaña</th><th>Tipo</th><th>Pantallas</th><th>Impresiones</th><th>Monto</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              ${[
+                ['ENTEL Bolivia','Branding Anual','Norte','576,000','Bs. 7,440','danger','Urgente'],
+                ['Banco Sol','Integral 360°','N+C+S','1,296,000','Bs. 18,000','warn','Atrasada'],
+                ['Rest. 7 Toris','Flash Temp.','Centro','702,000','Bs. 2,370','ok','Activa'],
+                ['Farmacia Cruz','Lanzamiento','Sur','405,000','Bs. 890','ok','Activa'],
+                ['Moda Oriental','Branding','Av. Pedro','324,000','Bs. 2,370','ok','Activa'],
+                ['Hotel Trinidad','Anual','Sur','486,000','Bs. 7,440','ok','Activa'],
+              ].map(r => `
+              <tr>
+                <td style="font-weight:600;color:#e2e8f0;">${r[0]}</td>
+                <td>${r[1]}</td><td>${r[2]}</td>
+                <td style="color:#22c55e;">${r[3]}</td>
+                <td style="font-weight:600;">${r[4]}</td>
+                <td><span class="${r[5]==='ok'?'pill':r[5]==='warn'?'pill-warn':'pill-danger'}" style="font-size:10px;">${r[6]}</span></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
     loadReportCharts();
   }
 };
 
-function loadCharts(){
-  if(typeof Chart==='undefined') return;
-  new Chart(document.getElementById('chartPantallas'),{
-    type:'bar',
-    data:{labels:['Centro','Norte','Sur','Av. Pedro','Aeropuerto'],
-      datasets:[{label:'Imp/día',data:[7800,3200,4500,3600,2100],backgroundColor:['#22c55e','#3b82f6','#f59e0b','#8b5cf6','#06b6d4'],borderRadius:6}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:11}},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(255,255,255,0.05)'},beginAtZero:true}}}
+/* ── CHART LOADERS ── */
+function loadDashCharts() {
+  if (typeof Chart === 'undefined') return;
+  const p = document.getElementById('chartPantallas');
+  const pl = document.getElementById('chartPlanes');
+  if (!p || !pl) return;
+  new Chart(p, {
+    type: 'bar',
+    data: {
+      labels: ['Centro','Norte','Sur','Av. Pedro','Aeropuerto'],
+      datasets: [{
+        label: 'Imp/día',
+        data: [7800,3200,4500,3600,2100],
+        backgroundColor: ['#22c55e','#3b82f6','#f59e0b','#8b5cf6','#06b6d4'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color:'#64748b', font:{size:10} }, grid: { color:'rgba(255,255,255,0.03)' } },
+        y: { ticks: { color:'#64748b', font:{size:10} }, grid: { color:'rgba(255,255,255,0.05)' }, beginAtZero: true }
+      }
+    }
   });
-  new Chart(document.getElementById('chartPlanes'),{
-    type:'doughnut',
-    data:{labels:['Anual','Trimestral','Mensual','Custom'],
-      datasets:[{data:[42,31,18,9],backgroundColor:['#22c55e','#3b82f6','#f59e0b','#8b5cf6'],borderWidth:0,hoverOffset:6}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}
+  new Chart(pl, {
+    type: 'doughnut',
+    data: {
+      labels: ['Anual','Trimestral','Mensual','Custom'],
+      datasets: [{ data:[42,31,18,9], backgroundColor:['#22c55e','#3b82f6','#f59e0b','#8b5cf6'], borderWidth:0, hoverOffset:6 }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{display:false} } }
   });
 }
 
-function loadReportCharts(){
-  if(typeof Chart==='undefined') return;
-  new Chart(document.getElementById('chartFacturacion'),{
-    type:'line',
-    data:{labels:['Ene','Feb','Mar','Abr','May','Jun'],
-      datasets:[{label:'Facturación Bs.',data:[21000,19500,23800,24200,26100,28200],borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.08)',borderWidth:2,pointBackgroundColor:'#22c55e',pointRadius:4,tension:.35,fill:true}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:11}},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{color:'#64748b',font:{size:10},callback:v=>'Bs.'+v.toLocaleString()},grid:{color:'rgba(255,255,255,0.05)'},beginAtZero:false}}}
+function loadReportCharts() {
+  if (typeof Chart === 'undefined') return;
+  const f = document.getElementById('chartFacturacion');
+  const i = document.getElementById('chartImpAcum');
+  if (!f || !i) return;
+  new Chart(f, {
+    type: 'line',
+    data: {
+      labels: ['Ene','Feb','Mar','Abr','May','Jun'],
+      datasets: [{
+        label: 'Bs.',
+        data: [21000,19500,23800,24200,26100,28200],
+        borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.08)',
+        borderWidth: 2, pointBackgroundColor: '#22c55e',
+        pointRadius: 4, tension: .35, fill: true
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{display:false} },
+      scales: {
+        x: { ticks:{color:'#64748b',font:{size:10}}, grid:{color:'rgba(255,255,255,0.03)'} },
+        y: { ticks:{color:'#64748b',font:{size:10},callback:v=>'Bs.'+v.toLocaleString()}, grid:{color:'rgba(255,255,255,0.05)'}, beginAtZero:false }
+      }
+    }
   });
-  new Chart(document.getElementById('chartImpAcum'),{
-    type:'bar',
-    data:{labels:['Centro','Sur','Av. Pedro','Norte','Aeropuerto'],
-      datasets:[{label:'Impresiones',data:[1404000,810000,648000,576000,378000],backgroundColor:'rgba(34,197,94,0.25)',borderColor:'#22c55e',borderWidth:1.5,borderRadius:5}]},
-    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:10},callback:v=>(v/1000).toFixed(0)+'K'},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#64748b',font:{size:11}},grid:{color:'rgba(255,255,255,0.02)'}}}}
+  new Chart(i, {
+    type: 'bar',
+    data: {
+      labels: ['Centro','Sur','Av. Pedro','Norte','Aeropuerto'],
+      datasets: [{
+        label: 'Impresiones',
+        data: [1404000,810000,648000,576000,378000],
+        backgroundColor: 'rgba(34,197,94,0.25)', borderColor:'#22c55e',
+        borderWidth: 1.5, borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend:{display:false} },
+      scales: {
+        x: { ticks:{color:'#64748b',font:{size:10},callback:v=>(v/1000).toFixed(0)+'K'}, grid:{color:'rgba(255,255,255,0.05)'} },
+        y: { ticks:{color:'#64748b',font:{size:10}}, grid:{color:'rgba(255,255,255,0.02)'} }
+      }
+    }
   });
 }
 
+/* ── INIT ── */
 sections.dashboard(document.getElementById('mainContent'));
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" onload="loadCharts()"></script>
+</body>
+</html>
